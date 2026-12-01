@@ -25,7 +25,8 @@ To implement matrix transposition on the GPU using shared memory, and to compare
 
 Save as `transpose_shared.cu`:
 
-```cuda
+```
+%%writefile transpose_shared.cu
 #include <stdio.h>
 #include <stdlib.h>
 #include <cuda_runtime.h>
