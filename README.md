@@ -1,31 +1,76 @@
-# EX. NO: 6 | MATRIX TRANSPOSITION USING SHARED MEMORY
+# PCA-EXP-6-MATRIX-TRANSPOSITION-USING-SHARED-MEMORY-AY-23-24
+<h3>ENTER YOUR NAME : VARSHINI K M</h3>
+<h3>ENTER YOUR REGISTER NO: 212225240179</h3>
+<h3>EX. NO: 6</h3>
+<h3>DATE : 01-12-26</h3>
+<h1> <align=center> MATRIX TRANSPOSITION USING SHARED MEMORY </h3>
+  Implement Matrix transposition using GPU Shared memory.</h3>
 
-**Name:** Varshini K M
+## AIM:
+To perform Matrix Multiplication using Transposition using shared memory.
 
-**Register No:** 212225240179
+## EQUIPMENTS REQUIRED:
+Hardware – PCs with NVIDIA GPU & CUDA NVCC
+Google Colab with NVCC Compiler
 
-**Date:** 01-12-2026
+## PROCEDURE:
+ CUDA_SharedMemory_AccessPatterns:
 
-## AIM
-To implement matrix transposition on the GPU using shared memory, and to compare it with a global-memory-only version using different shared memory access patterns (including padding to avoid bank conflicts).
+1. Begin Device Setup
+    1.1 Select the device to be used for computation
+    1.2 Retrieve the properties of the selected device
+2. End Device Setup
 
-## EQUIPMENT REQUIRED
-- PC with NVIDIA GPU and CUDA toolkit (nvcc), or Google Colab (GPU runtime) with the NVCC compiler
+3. Begin Array Size Setup
+    3.1 Set the size of the array to be used in the computation
+    3.2 The array size is determined by the block dimensions (BDIMX and BDIMY)
+4. End Array Size Setup
 
-## PROCEDURE
-1. Select the GPU device and read its properties.
-2. Set the array size from the block dimensions (BDIMX, BDIMY) and use a single-block grid for the access-pattern kernels.
-3. Allocate device memory (`d_C`) and a matching host array (`gpuRef`).
-4. Launch the shared memory access-pattern kernels (`setRowReadRow`, `setRowReadCol`, `setRowReadColPad`) and copy each result back to the host.
-5. Allocate the 1024 x 1024 matrices and launch three transpose kernels: naive (global memory), shared memory tile, and shared memory tile with padding.
-6. Time each kernel with CUDA events, copy the results to the host, and verify them against a CPU transpose.
-7. Free the device and host memory, then reset the device.
+5. Begin Execution Configuration
+    5.1 Set up the execution configuration with a grid and block dimensions
+    5.2 In this case, a single block grid is used
+6. End Execution Configuration
 
-## PROGRAM
+7. Begin Memory Allocation
+    7.1 Allocate device memory for the output array d_C
+    7.2 Allocate a corresponding array gpuRef in the host memory
+8. End Memory Allocation
 
-Save as `transpose_shared.cu`:
+9. Begin Kernel Execution
+    9.1 Launch several kernel functions with different shared memory access patterns (Use any two patterns)
+        9.1.1 setRowReadRow: Each thread writes to and reads from its row in shared memory
+        9.1.2 setColReadCol: Each thread writes to and reads from its column in shared memory
+        9.1.3 setColReadCol2: Similar to setColReadCol, but with transposed coordinates
+        9.1.4 setRowReadCol: Each thread writes to its row and reads from its column in shared memory
+        9.1.5 setRowReadColDyn: Similar to setRowReadCol, but with dynamic shared memory allocation
+        9.1.6 setRowReadColPad: Similar to setRowReadCol, but with padding to avoid bank conflicts
+        9.1.7 setRowReadColDynPad: Similar to setRowReadColPad, but with dynamic shared memory allocation
+10. End Kernel Execution
+
+11. Begin Memory Copy
+    11.1 After each kernel execution, copy the output array from device memory to host memory
+12. End Memory Copy
+
+13. Begin Memory Free
+    13.1 Free the device memory and host memory
+14. End Memory Free
+
+15. Reset the device
+
+16. End of Algorithm
+
+## PROGRAM:
+
+**Cell 1: check GPU and nvcc**
 
 ```
+!nvidia-smi
+!nvcc --version
+```
+
+**Cell 2: write the code to a file**
+
+```cuda
 %%writefile transpose_shared.cu
 #include <stdio.h>
 #include <stdlib.h>
@@ -239,21 +284,29 @@ int main()
 }
 ```
 
-**Compile and run (Google Colab):**
+**Cell 3: check the file was created**
+
+```
+!ls
+```
+
+**Cell 4: compile**
 
 ```
 !nvcc transpose_shared.cu -o transpose_shared
+```
+
+**Cell 5: run**
+
+```
 !./transpose_shared
 ```
 
-## OUTPUT
+## OUTPUT:
+<img width="779" height="455" alt="Screenshot 2026-12-01 114324" src="https://github.com/user-attachments/assets/ab759570-cc0a-4b67-94b8-0a7cc50e27fc" />
 
-<img width="779" height="455" alt="image" src="https://github.com/user-attachments/assets/8d8c7214-e859-4be5-89d9-926a62030b8c" />
+## RESULT:
+
+Thus the program has been executed by using CUDA to transpose a matrix. It is observed that there are variations shared memory and global memory implementation. The elapsed times are recorded as **Naive (global memory) = 0.1589 ms, Shared memory = 0.1133 ms, Shared memory with padding = 0.0499 ms.**
 
 
-## RESULT
-Thus the program was executed using CUDA to transpose a 1024 x 1024 matrix on a Tesla T4 GPU, and all three transpose kernels were verified as PASSED.
-
-The shared memory implementation was faster than the global memory (naive) one, because the tile makes both the global read and the global write coalesced. Adding padding (`TILE+1`) removed shared memory bank conflicts and gave a further improvement. In the access-pattern test, `setRowReadColPad` (0.02723 ms) was faster than `setRowReadCol` (0.05232 ms), which also shows the effect of padding. The `setRowReadRow` time (0.28547 ms) is higher only because it was the first kernel launched, so it includes one-time GPU start-up overhead.
-
-The elapsed times recorded were: **Naive = 0.1589 ms, Shared memory = 0.1133 ms, Shared memory with padding = 0.0499 ms.** The speedups over the naive kernel were **1.40x** (shared memory) and **3.19x** (shared memory with padding).
